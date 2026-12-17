@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanni · Portfolio</title>
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ===== TOKENS ===== */
+        :root {
+            --ink: #0c0b0a;
+            --bone: #f1ebe3;
+            --bone-soft: rgba(241, 235, 227, 0.76);
+            --bone-faint: rgba(241, 235, 227, 0.5);
+            --champagne: #d6c0a1;
+            --rim: rgba(255, 255, 255, 0.24);
+            --serif: 'Bodoni Moda', 'Playfair Display', Didot, 'Times New Roman', serif;
+            --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+
+        body {
+            background: var(--ink);
+            color: var(--bone);
+            font-family: var(--sans);
+            font-weight: 300;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body.is-loading { overflow: hidden; }
+
+        /* Your original photo stays as the backdrop, lightened so the glass has something to refract */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(12, 11, 10, 0.2) 0%, rgba(12, 11, 10, 0.72) 70%),
+                linear-gradient(rgba(12, 11, 10, 0.4), rgba(12, 11, 10, 0.7)),
+                url('https://i.pinimg.com/736x/fe/dc/f1/fedcf1df787666a7ebc060464aa593df.jpg') center / cover no-repeat;
+            background-color: var(--ink);
+        }
+
+        a { color: inherit; }
+        img { max-width: 100%; }
+
+        :focus-visible {
+            outline: 2px solid var(--champagne);
+            outline-offset: 3px;
+        }
+
+        /* ===== GLASS (water-droplet) ===== */
+        .glass {
+            position: relative;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.09) 100%);
+            -webkit-backdrop-filter: blur(20px) saturate(1.6);
+            backdrop-filter: blur(20px) saturate(1.6);
+            border: 1px solid var(--rim);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+                inset 14px 0 26px -18px rgba(255, 255, 255, 0.3),
+                0 34px 60px -24px rgba(0, 0, 0, 0.65);
+        }
+
+        /* the little specular highlight that makes it read as a droplet */
+        .gloss::after {
+            content: "";
+            position: absolute;
+            top: 7%;
+            left: 11%;
+            width: 30%;
+            height: 9%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 70%);
+            transform: rotate(-20deg);
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* ===================================================
+           LOADER — "Hello" with a glass droplet for the "o"
+        =================================================== */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: grid;
+            place-items: center;
+            background: rgba(12, 11, 10, 0.92);
+            color: var(--bone);
+            border-radius: 0 0 50% 50% / 0 0 9vh 9vh;
+            overflow: hidden;
+            transition: transform 1.1s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            .loader {
+                background: rgba(12, 11, 10, 0.6);
+                -webkit-backdrop-filter: blur(28px) saturate(1.3);
+                backdrop-filter: blur(28px) saturate(1.3);
+            }
+        }
+
+        .loader::before {
+            content: "";
+            position: absolute;
+            width: 90vmin;
+            height: 90vmin;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(214, 192, 161, 0.16) 0%, rgba(214, 192, 161, 0) 65%);
+            animation: breathe 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes breathe { from { scale: 0.9; opacity: 0.7; } to { scale: 1.1; opacity: 1; } }
+
+        .loader.is-leaving { transform: translateY(-104%); }
+        .loader-inner, .loader-top, .loader-bottom { transition: opacity 0.5s; }
+        .loader.is-leaving .loader-inner,
+        .loader.is-leaving .loader-top,
+        .loader.is-leaving .loader-bottom { opacity: 0; }
+
+        html:not(.js) .loader { display: none; }
+
+        /* magazine-style top line */
+        .loader-top {
+            position: absolute;
+            top: max(1.4rem, env(safe-area-inset-top, 0px));
+            left: 1.6rem;
+            right: 1.6rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.66rem;
+            font-weight: 400;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: var(--champagne);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            padding-bottom: 0.8rem;
+            opacity: 0;
+            animation: fadeUp 1s var(--ease) 0.1s forwards;
+        }
+
+        .loader-inner {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hello {
+            display: flex;
+            align-items: baseline;
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            font-size: clamp(4.6rem, 24vw, 14rem);
+            line-height: 0.95;
+            letter-spacing: -0.045em;
+            color: var(--bone);
+        }
+
+        /* each letter rises out of a mask */
+        .hello .lw {
+            display: inline-block;
+            overflow: hidden;
+            padding: 0.06em 0.07em 0.16em;
+            margin: -0.06em -0.07em -0.16em;
+        }
+
+        .hello .l {
+            display: inline-block;
+            transform: translateY(115%);
+            animation: rise 1.1s var(--ease) forwards;
+            animation-delay: calc(0.25s + var(--i) * 0.09s);
+        }
+
+        @keyframes rise { to { transform: translateY(0); } }
+
+        /* the glass droplet that replaces the "o" */
+        .hello .bead-o {
+            width: 0.5em;
+            height: 0.5em;
+            margin-left: 0.07em;
+            border-radius: 50%;
+            opacity: 0;
+            animation: drop 1.4s cubic-bezier(0.34, 0.1, 0.4, 1) 1s forwards;
+        }
+
+        .hello .bead-o::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1.5px solid rgba(241, 235, 227, 0.6);
+            opacity: 0;
+            animation: ring 1.6s ease-out 1.6s infinite;
+        }
+
+        @keyframes drop {
+            0%   { translate: 0 -70vh; opacity: 0; scale: 0.7 1.3; }
+            8%   { opacity: 1; }
+            52%  { translate: 0 0; opacity: 1; scale: 1.25 0.74; }
+            68%  { translate: 0 -0.16em; scale: 0.94 1.07; }
+            84%  { translate: 0 0; scale: 1.04 0.96; }
+            100% { translate: 0 0; opacity: 1; scale: 1 1; }
+        }
+
+        @keyframes ring {
+            0%   { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(3.4); opacity: 0; }
+        }
+
+        .loader-sub {
+            margin-top: 0.9rem;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(1.05rem, 3.2vw, 1.5rem);
+            color: var(--bone-soft);
+            opacity: 0;
+            animation: fadeUp 1s var(--ease) 1.8s forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; translate: 0 12px; }
+            to   { opacity: 1; translate: 0 0; }
+        }
+
+        /* progress line — a little cat walks along it */
+        .loader-bottom {
+            position: absolute;
+            bottom: max(3.2rem, env(safe-area-inset-bottom, 0px));
+            width: min(320px, 70vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            opacity: 0;
+            animation: fadeUp 1s var(--ease) 0.6s forwards;
+        }
+
+        .track {
+            position: relative;
+            width: 100%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .track-fill {
+            position: absolute;
+            inset: 0;
+            background: var(--champagne);
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+
+        .track-cat {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 42px;
+            margin: 0 0 -3px -21px;
+        }
+
+        .count {
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            color: var(--bone-faint);
+            font-variant-numeric: tabular-nums;
+            padding-left: 0.3em;
+        }
+
+        /* ===================================================
+           CAT
+        =================================================== */
+        .cat {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 58px;
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s;
+            will-change: transform;
+        }
+
+        .cat.on { opacity: 1; }
+
+        .cat-flip { transition: transform 0.25s var(--ease); }
+
+        .cat-svg {
+            display: block;
+            width: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.5));
+        }
+
+        .cat-svg .cream { fill: #f1ebe3; }
+        .cat-svg .far { fill: #bcab92; }
+        .cat-svg .patch { fill: #d6c0a1; }
+        .cat-svg .pink { fill: #d9a79b; }
+        .cat-svg .dark { fill: #1c1713; }
+        .cat-svg .tail { fill: none; stroke: #f1ebe3; stroke-width: 4.6; stroke-linecap: round; }
+        .cat-svg .whisker { fill: none; stroke: rgba(241, 235, 227, 0.75); stroke-width: 0.7; stroke-linecap: round; }
+        .cat-svg .lid { fill: none; stroke: #1c1713; stroke-width: 1.2; stroke-linecap: round; display: none; }
+
+        .cat-svg .c-leg,
+        .cat-svg .c-tail,
+        .cat-svg .eye-open {
+            transform-box: fill-box;
+        }
+
+        .cat-svg .c-leg { transform-origin: 50% 0; }
+        .cat-svg .c-tail { transform-origin: 100% 100%; animation: wag 1.8s ease-in-out infinite alternate; }
+        .cat-svg .eye-open { transform-origin: center; animation: blink 5s infinite; }
+
+        @keyframes wag   { from { rotate: -9deg; } to { rotate: 11deg; } }
+        @keyframes blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
+        @keyframes step  { from { rotate: -30deg; } to { rotate: 30deg; } }
+        @keyframes trot  { from { translate: 0 0; } to { translate: 0 -2.5px; } }
+
+        .is-walking .l-nb, .is-walking .l-ff { animation: step 0.36s ease-in-out infinite alternate; }
+        .is-walking .l-fb, .is-walking .l-nf { animation: step 0.36s ease-in-out infinite alternate-reverse; }
+        .is-walking .c-tail { animation-duration: 0.7s; }
+        .is-walking .cat-bob { animation: trot 0.18s ease-in-out infinite alternate; }
+
+        .is-sleep .eye-open { display: none; }
+        .is-sleep .lid { display: block; }
+
+        .zzz {
+            position: absolute;
+            top: -14px;
+            right: -4px;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--champagne);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .zzz small { font-size: 0.7em; margin-left: 1px; }
+        .is-sleep .zzz { animation: zzz 2.4s ease-in-out infinite; }
+
+        @keyframes zzz {
+            0%   { opacity: 0; translate: 0 6px; }
+            40%  { opacity: 1; }
+            100% { opacity: 0; translate: 6px -12px; }
+        }
+
+        /* ===================================================
+           FLOATING SECTIONS
+           Each block drifts on its own rhythm and magnifies
+           while the cursor is on it, then eases back.
+        =================================================== */
+        .float {
+            position: relative;
+            scale: 1;
+            translate: 0 0;
+            transform-origin: center;
+            transition: scale 0.75s var(--ease), opacity 1s var(--ease), transform 1s var(--ease);
+            animation: bob var(--dur, 8s) ease-in-out var(--delay, 0s) infinite alternate;
+        }
+
+        .f1 { --dur: 7s;   --delay: -1s; --amp: 14px; --dx: 5px; }
+        .f2 { --dur: 9s;   --delay: -4s; --amp: 10px; --dx: -6px; }
+        .f3 { --dur: 8s;   --delay: -2s; --amp: 16px; --dx: 7px; }
+        .f4 { --dur: 10s;  --delay: -6s; --amp: 12px; --dx: -5px; }
+        .f5 { --dur: 7.5s; --delay: -3s; --amp: 18px; --dx: 4px; }
+
+        @keyframes bob {
+            from { translate: 0 0; }
+            to   { translate: var(--dx, 0px) calc(var(--amp, 12px) * -1); }
+        }
+
+        @media (hover: hover) {
+            .float:hover { scale: var(--mag, 1.07); z-index: 6; }
+        }
+
+        .float:has(:focus-visible),
+        .float.is-active { scale: var(--mag, 1.07); z-index: 6; }
+
+        /* entrance */
+        .js .reveal { opacity: 0; transform: translateY(44px); }
+        .js .reveal.in { opacity: 1; transform: none; }
+
+        /* ===== NAV ===== */
+        .nav {
+            position: fixed;
+            top: 1.1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 2.2rem;
+            padding: 0.55rem 0.7rem 0.55rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        .nav .brand {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.15rem;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+        }
+
+        .nav ul { display: flex; gap: 0.2rem; list-style: none; }
+
+        .nav ul a {
+            display: block;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            text-decoration: none;
+            color: var(--bone-soft);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .nav ul a:hover { background: rgba(255, 255, 255, 0.12); color: var(--bone); }
+
+        /* ===== LAYOUT ===== */
+        main { width: 100%; }
+
+        .container {
+            width: min(1200px, 100% - 3rem);
+            margin-inline: auto;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(4rem, 9vw, 8rem);
+            padding-top: clamp(6rem, 11vw, 8.5rem);
+            padding-bottom: clamp(5rem, 10vw, 9rem);
+        }
+
+        .hero-top {
+            --m: clamp(4.5rem, 19vw, 16rem);
+            position: relative;
+            display: grid;
+            place-items: center;
+        }
+
+        .masthead {
+            grid-area: 1 / 1;
+            align-self: start;
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: var(--m);
+            line-height: 0.85;
+            letter-spacing: -0.035em;
+            color: var(--bone);
+            text-align: center;
+        }
+
+        .portrait {
+            grid-area: 1 / 1;
+            margin-top: calc(var(--m) * 0.48);
+            width: clamp(200px, 25vw, 330px);
+            aspect-ratio: 4 / 5;
+            padding: 12px;
+            border-radius: 50% 50% 47% 53% / 58% 56% 44% 42%;
+            z-index: 2;
+        }
+
+        .portrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50% 50% 47% 53% / 58% 56% 44% 42%;
+            filter: grayscale(25%) contrast(1.04);
+        }
+
+        /* decorative beads of water */
+        .bead {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 1;
+            animation: drift 9s ease-in-out infinite alternate;
+        }
+        .bead.b1 { width: 92px; height: 92px; left: 9%; top: 52%; }
+        .bead.b2 { width: 52px; height: 52px; right: 12%; top: 38%; animation-delay: -3s; }
+        .bead.b3 { width: 30px; height: 30px; right: 23%; bottom: 6%; animation-delay: -6s; }
+
+        @keyframes drift {
+            from { transform: translateY(0); }
+            to { transform: translateY(-14px); }
+        }
+
+        .caption {
+            margin-top: 1.6rem;
+            text-align: center;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.05rem;
+            color: var(--bone-faint);
+        }
+
+        .bio-card {
+            max-width: 44rem;
+            margin-left: clamp(0px, 6vw, 5rem);
+            padding: clamp(1.8rem, 4vw, 2.8rem) clamp(1.6rem, 4vw, 3rem);
+            border-radius: 40px 40px 40px 100px;
+        }
+
+        .bio {
+            text-align: center;
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+            line-height: 1.65;
+            color: var(--bone);
+            text-wrap: pretty;
+        }
+
+        .bio + .bio { margin-top: 1.1rem; }
+
+        .contact {
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 clamp(0px, 6vw, 5rem) 0 auto;
+            display: flex;
+            align-items: stretch;
+            border-radius: 999px;
+            overflow: hidden;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .contact a {
+            display: flex;
+            flex-direction: column;
+            padding: 0.9rem 2rem;
+            text-decoration: none;
+            line-height: 1.4;
+            transition: background 0.3s;
+        }
+
+        .contact a + a { border-left: 1px solid var(--rim); }
+        .contact a:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .contact small {
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--bone-faint);
+        }
+
+        /* ===== WORKS ===== */
+        .works {
+            padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 9vw, 8rem);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .works-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            transform-origin: left center;
+        }
+
+        .works-head h2 {
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            font-size: clamp(2.6rem, 6.5vw, 5.4rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .arrows { display: flex; gap: 0.7rem; }
+
+        .arrow {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--bone);
+            cursor: pointer;
+            transition: transform 0.3s var(--ease), background 0.3s;
+        }
+
+        .arrow:hover { transform: scale(1.07); background-color: rgba(255, 255, 255, 0.1); }
+        .arrow:active { transform: scale(0.95); }
+
+        .arrow svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2.2rem;
+            margin-bottom: 3.2rem;
+            padding-bottom: 0.2rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+
+        .tab {
+            flex: none;
+            background: none;
+            border: 0;
+            padding: 0.3rem 0;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--bone-faint);
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .tab:hover { color: var(--bone-soft); }
+        .tab[aria-selected="true"] { color: var(--bone); border-bottom-color: var(--champagne); }
+
+        /* ===== PROJECT (the hook) ===== */
+        .project {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            column-gap: 3rem;
+            align-items: center;
+            animation: fade 0.5s var(--ease);
+        }
+
+        .project[hidden] { display: none; }
+
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+        .stage {
+            grid-column: 1 / 9;
+            padding: 12px;
+            border-radius: 34px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* screenshot shown whole, never cropped or dimmed; a blurred copy fills the gaps */
+        .shot {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            padding: 0;
+            border: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #14110f;
+            cursor: zoom-in;
+        }
+
+        .shot::before {
+            content: "";
+            position: absolute;
+            inset: -30px;
+            background: var(--src) center / cover;
+            filter: blur(30px) saturate(1.2) brightness(0.7);
+        }
+
+        .shot img {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .thumbs { display: flex; gap: 10px; padding: 0 4px 4px; }
+
+        .thumb {
+            width: 88px;
+            aspect-ratio: 16 / 10;
+            padding: 0;
+            border: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0.55;
+            outline: 1.5px solid transparent;
+            outline-offset: 2px;
+            transition: opacity 0.3s, outline-color 0.3s;
+        }
+
+        .thumb:hover { opacity: 0.85; }
+        .thumb.is-on { opacity: 1; outline-color: var(--champagne); }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* phone screenshots (portrait) */
+        .stage.is-tall .shot { aspect-ratio: 16 / 11; }
+        .stage.is-tall .thumb { width: 54px; aspect-ratio: 9 / 16; }
+
+        .info {
+            grid-column: 9 / 13;
+            margin-top: clamp(0px, 7vw, 6rem);
+            padding: 2.4rem 2.2rem 2.2rem;
+            border-radius: 30px 30px 30px 80px;
+        }
+
+        .info h3 {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-style: italic;
+            font-size: clamp(1.9rem, 3vw, 2.6rem);
+            line-height: 1.1;
+            letter-spacing: -0.01em;
+            margin-bottom: 1rem;
+        }
+
+        .info p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--bone-soft);
+            margin-bottom: 1.6rem;
+            max-width: 34ch;
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 1.5rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 400;
+            color: var(--bone);
+            transition: transform 0.3s var(--ease), background-color 0.3s;
+        }
+
+        .link-btn:hover { transform: translateY(-2px); background-color: rgba(255, 255, 255, 0.12); }
+
+        .link-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ===== LIGHTBOX ===== */
+        dialog {
+            margin: auto;
+            border: 0;
+            background: transparent;
+            color: var(--bone);
+            max-width: 94vw;
+            max-height: 94vh;
+            overflow: visible;
+        }
+
+        dialog::backdrop {
+            background: rgba(8, 7, 6, 0.82);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+        }
+
+        dialog img {
+            display: block;
+            max-width: 92vw;
+            max-height: 86vh;
+            border-radius: 20px;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7);
+            cursor: zoom-out;
+        }
+
+        dialog .close {
+            position: absolute;
+            top: -0.4rem;
+            right: -0.4rem;
+            transform: translate(0, -100%);
+            padding: 0.5rem 1.2rem;
+            border-radius: 999px;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 400;
+            color: var(--bone);
+            cursor: pointer;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 2rem 0 2.5rem;
+            text-align: center;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 0.9rem;
+            color: var(--bone-faint);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ===== CLICK RIPPLE ===== */
+        .ripple {
+            position: fixed;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            border: 1.2px solid rgba(241, 235, 227, 0.5);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            animation: ripple 0.9s ease-out forwards;
+        }
+
+        @keyframes ripple {
+            to { width: 110px; height: 110px; opacity: 0; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .project { grid-template-columns: 1fr; row-gap: 2.6rem; }
+            .stage, .info { grid-column: 1; }
+            .info { margin-top: 0; margin-left: 6%; border-radius: 30px; padding: 2rem 1.8rem; }
+            .info p { max-width: none; }
+        }
+
+        @media (max-width: 640px) {
+            .container { width: calc(100% - 2rem); }
+            .nav { gap: 1rem; padding-left: 1.1rem; }
+            .nav ul a { padding: 0.45rem 0.7rem; }
+            .bead.b2, .bead.b3 { display: none; }
+            .bead.b1 { width: 56px; height: 56px; left: 3%; top: 60%; }
+            .bio-card { margin-left: 0; }
+            .contact { flex-direction: column; border-radius: 28px; width: 100%; margin: 0; }
+            .contact a + a { border-left: 0; border-top: 1px solid var(--rim); }
+            .contact a { padding: 0.9rem 1.5rem; align-items: center; }
+            .stage { padding: 8px; border-radius: 26px; gap: 8px; }
+            .shot { aspect-ratio: 4 / 3; border-radius: 19px; }
+            .stage.is-tall .shot { aspect-ratio: 4 / 5; }
+            .stage.is-tall .thumb { width: 46px; }
+            .arrow { width: 46px; height: 46px; }
+            .thumb { width: 72px; }
+            .info { margin-left: 0; }
+            .cat { width: 50px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .bead, .project, .ripple, .float, .loader::before { animation: none; }
+            .cat-svg .c-tail, .cat-svg .eye-open { animation: none; }
+            .is-walking .c-leg, .is-walking .cat-bob { animation: none; }
+            .hello .l { transform: none; animation: none; }
+            .hello .bead-o { opacity: 1; animation: none; }
+            .hello .bead-o::before { animation: none; }
+            * { transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body class="is-loading">
+
+    <div class="backdrop" aria-hidden="true"></div>
+
+    <!-- ===== LOADER ===== -->
+    <div class="loader" id="loader" role="status" aria-label="Loading">
+        <div class="loader-top" aria-hidden="true">
+            <span>Vol. 01</span>
+            <span>Wanni · Portfolio</span>
+            <span>2026</span>
+        </div>
+
+        <div class="loader-inner" aria-hidden="true">
+            <div class="hello">
+                <span class="lw"><span class="l" style="--i:0">H</span></span>
+                <span class="lw"><span class="l" style="--i:1">e</span></span>
+                <span class="lw"><span class="l" style="--i:2">l</span></span>
+                <span class="lw"><span class="l" style="--i:3">l</span></span>
+                <span class="bead-o glass gloss"></span>
+            </div>
+            <p class="loader-sub">nice to meet you.</p>
+        </div>
+
+        <div class="loader-bottom" aria-hidden="true">
+            <div class="track">
+                <div class="track-fill" id="trackFill"></div>
+                <div class="track-cat is-walking" id="trackCat"></div>
+            </div>
+            <span class="count" id="count">000</span>
+        </div>
+    </div>
+
+    <!-- ===== NAV ===== -->
+    <header class="nav glass">
+        <a class="brand" href="#about">Wanni</a>
+        <nav aria-label="Primary">
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#works">Works</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- ===== ABOUT ===== -->
+        <section class="hero container" id="about">
+
+            <div class="hero-intro float reveal f1" style="--mag:1.04">
+                <div class="hero-top">
+                    <h1 class="masthead">Wanni</h1>
+
+                    <span class="bead b1 glass gloss" aria-hidden="true"></span>
+                    <span class="bead b2 glass gloss" aria-hidden="true"></span>
+                    <span class="bead b3 glass gloss" aria-hidden="true"></span>
+
+                    <figure class="portrait glass gloss">
+                        <img src="https://i.pinimg.com/736x/19/0b/b4/190bb48bbf220015faac0fa65936c684.jpg" alt="Portrait of Wanni">
+                    </figure>
+                </div>
+
+                <p class="caption">Cognitive science, 2019</p>
+            </div>
+
+            <div class="bio-card glass gloss float reveal f2" style="--mag:1.06">
+                <p class="bio">
+                    Wanni, born in 1996 (30), a Bachelor's Degree Cognitive Science (with Honour) graduates, I was having the time of my life when I am able to create fun website, either for myself or the world.
+                </p>
+                <p class="bio">
+                    I also love to explore different Ideas and make it into a website. In college, I was better in practical because I love the end product. However, I have so much to learn. Hoping to create more impressive website that can get into Awwwards one day!
+                </p>
+            </div>
+
+            <div class="contact glass float reveal f3" id="contact" style="--mag:1.08">
+                <a href="mailto:syafawanniazmi@gmail.com">
+                    <small>Email</small>
+                    syafawanniazmi@gmail.com
+                </a>
+                <a href="tel:+601123112125">
+                    <small>Phone</small>
+                    +60 11 2311 2125
+                </a>
+            </div>
+        </section>
+
+        <!-- ===== SELECTED WORKS ===== -->
+        <section class="works" id="works">
+            <div class="container">
+
+                <div class="works-head float reveal f4" style="--mag:1.04">
+                    <h2>Selected works</h2>
+                    <div class="arrows">
+                        <button class="arrow glass gloss" id="prev" type="button" aria-label="Previous project">
+                            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                        <button class="arrow glass gloss" id="next" type="button" aria-label="Next project">
+                            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Projects">
+                    <button class="tab" role="tab" id="t-0" aria-controls="p-0" type="button">Search Bob</button>
+                    <button class="tab" role="tab" id="t-1" aria-controls="p-1" type="button">Coquette Unscrambler</button>
+                    <button class="tab" role="tab" id="t-2" aria-controls="p-2" type="button">Raon</button>
+                    <button class="tab" role="tab" id="t-3" aria-controls="p-3" type="button">Lumon</button>
+                    <button class="tab" role="tab" id="t-4" aria-controls="p-4" type="button">Knight</button>
+                </div>
+
+                <!-- Project 1: Search Bob -->
+                <article class="project" id="p-0" role="tabpanel" aria-labelledby="t-0">
+                    <div class="stage glass float f1" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="https://i.pinimg.com/736x/71/44/5d/71445dc1bb7f6f92d5e80dfce7902318.jpg" alt="Search Bob main interface">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="https://i.pinimg.com/736x/71/44/5d/71445dc1bb7f6f92d5e80dfce7902318.jpg" data-alt="Search Bob main interface"><img src="https://i.pinimg.com/736x/71/44/5d/71445dc1bb7f6f92d5e80dfce7902318.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="https://i.pinimg.com/736x/4b/4b/ff/4b4bffa3dbb4253ea903a6d79f4cddf5.jpg" data-alt="Search Bob search results"><img src="https://i.pinimg.com/736x/4b/4b/ff/4b4bffa3dbb4253ea903a6d79f4cddf5.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f5" style="--mag:1.07">
+                        <h3>Search Bob</h3>
+                        <p>While I was working at this retail store, I find it takes time for me to find the price of the items quicker, so in attempt to help with this problems, I redirect and excel sheets to a site, evenso these was still a public information on its own site, all I did is narrow it.</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/search-bob/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 2: Coquette Unscrambler -->
+                <article class="project" id="p-1" role="tabpanel" aria-labelledby="t-1" hidden>
+                    <div class="stage glass float f2" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="https://i.pinimg.com/736x/d4/a3/10/d4a310d6bd5763f853008f348828fb61.jpg" alt="Coquette Unscrambler main interface">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="https://i.pinimg.com/736x/d4/a3/10/d4a310d6bd5763f853008f348828fb61.jpg" data-alt="Coquette Unscrambler main interface"><img src="https://i.pinimg.com/736x/d4/a3/10/d4a310d6bd5763f853008f348828fb61.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="https://i.pinimg.com/736x/9d/43/02/9d430211ccaff92a2232f2d9cf28654c.jpg" data-alt="Coquette Unscrambler search results"><img src="https://i.pinimg.com/736x/9d/43/02/9d430211ccaff92a2232f2d9cf28654c.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f3" style="--mag:1.07">
+                        <h3>Coquette Unscrambler</h3>
+                        <p>While I was playing W-O-R-D app, I want to try a quicker apps without advertisement that can help me help me with the games without using coins in the game.</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/coquette-unscrambler/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 3: Raon -->
+                <article class="project" id="p-2" role="tabpanel" aria-labelledby="t-2" hidden>
+                    <div class="stage glass float f4" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="https://i.pinimg.com/736x/89/e1/70/89e1705cdab66a5771fb4e1814747249.jpg" alt="Raon title screen">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="https://i.pinimg.com/736x/89/e1/70/89e1705cdab66a5771fb4e1814747249.jpg" data-alt="Raon title screen"><img src="https://i.pinimg.com/736x/89/e1/70/89e1705cdab66a5771fb4e1814747249.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="https://i.pinimg.com/736x/bf/0b/2d/bf0b2d6dd9a7ed57d35e16da8a855fd2.jpg" data-alt="Raon map interface"><img src="https://i.pinimg.com/736x/bf/0b/2d/bf0b2d6dd9a7ed57d35e16da8a855fd2.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 3" data-src="https://i.pinimg.com/736x/4a/5e/69/4a5e69e5cc9eed93ee875ec7db30b8e0.jpg" data-alt="Raon configuration"><img src="https://i.pinimg.com/736x/4a/5e/69/4a5e69e5cc9eed93ee875ec7db30b8e0.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f5" style="--mag:1.07">
+                        <h3>Raon</h3>
+                        <p>New apps was introduced which called as 'Tuju', and it gave me an idea to try my design but sadly it didn't work through enough.</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/raon/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 4: Lumon -->
+                <article class="project" id="p-3" role="tabpanel" aria-labelledby="t-3" hidden>
+                    <div class="stage glass float f3" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="https://i.pinimg.com/736x/cc/7b/89/cc7b895a658377544c42e347b0c58370.jpg" alt="Lumon title screen">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="https://i.pinimg.com/736x/cc/7b/89/cc7b895a658377544c42e347b0c58370.jpg" data-alt="Lumon title screen"><img src="https://i.pinimg.com/736x/cc/7b/89/cc7b895a658377544c42e347b0c58370.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="https://i.pinimg.com/736x/8b/35/1f/8b351f6dca6ef19ecf7055fcc2711fb6.jpg" data-alt="Lumon Praise Kier"><img src="https://i.pinimg.com/736x/8b/35/1f/8b351f6dca6ef19ecf7055fcc2711fb6.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 3" data-src="https://i.pinimg.com/736x/03/f1/e8/03f1e8ea65d1e82513758337c27111df.jpg" data-alt="Lumon MDR interface"><img src="https://i.pinimg.com/736x/03/f1/e8/03f1e8ea65d1e82513758337c27111df.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f1" style="--mag:1.07">
+                        <h3>Lumon</h3>
+                        <p>This is based on a show called Severance, a favourite show and here can also do the same work as in the show.</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/lumon/index.html" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 5: Knight -->
+                <article class="project" id="p-4" role="tabpanel" aria-labelledby="t-4" hidden>
+                    <div class="stage is-tall glass float f2" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="knight-opening.jpg" alt="Knight loading screen: Opening the tale">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="knight-opening.jpg" data-alt="Knight loading screen: Opening the tale"><img src="knight-opening.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="knight-vigil.jpg" data-alt="Knight homepage: The Knight's Vigil"><img src="knight-vigil.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 3" data-src="knight-lake.jpg" data-alt="Knight chapter two: The Silver Lake"><img src="knight-lake.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f4" style="--mag:1.07">
+                        <h3>Knight</h3>
+                        <p>This is just Knight homepage that I decided to make, to try to have fun with the knight theme and Figma + Claude</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/Knight/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Wanichester. All rights reserved.</p>
+    </footer>
+
+    <!-- Lightbox -->
+    <dialog id="lightbox" aria-label="Enlarged screenshot">
+        <button class="close glass" type="button">Close</button>
+        <img src="" alt="">
+    </dialog>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var touchOnly = window.matchMedia('(hover: none)').matches;
+
+            /* ---------- the cat (inline SVG, faces right) ---------- */
+            function catMarkup() {
+                return '' +
+                '<div class="cat-flip"><div class="cat-bob">' +
+                '<svg class="cat-svg" viewBox="0 0 72 52" aria-hidden="true">' +
+                    '<g class="c-tail"><path class="tail" d="M15 29 C3 30 1 15 9 9"/></g>' +
+                    '<rect class="c-leg far l-fb" x="17.5" y="34" width="4.6" height="13.5" rx="2.3"/>' +
+                    '<rect class="c-leg far l-ff" x="41"   y="34" width="4.6" height="13.5" rx="2.3"/>' +
+                    '<ellipse class="cream" cx="31" cy="29" rx="18" ry="10.5"/>' +
+                    '<path class="patch" d="M19 24 Q31 15 43 24 Q31 27 19 24Z"/>' +
+                    '<rect class="c-leg cream l-nb" x="23.5" y="34" width="4.6" height="13.5" rx="2.3"/>' +
+                    '<rect class="c-leg cream l-nf" x="36"   y="34" width="4.6" height="13.5" rx="2.3"/>' +
+                    '<g class="c-head">' +
+                        '<path class="cream" d="M43 17 L44 4.5 L51.5 12 Z"/>' +
+                        '<path class="cream" d="M53 12 L60.5 4.5 L61.5 17 Z"/>' +
+                        '<path class="pink" d="M45.2 13 L45.4 8.6 L49 12 Z"/>' +
+                        '<path class="pink" d="M55 12 L58.6 8.6 L59 13 Z"/>' +
+                        '<circle class="cream" cx="52" cy="21" r="10"/>' +
+                        '<circle class="dark eye-open" cx="56.2" cy="20" r="1.6"/>' +
+                        '<path class="lid" d="M54.4 20 Q56.2 22 58 20"/>' +
+                        '<circle class="pink" cx="61" cy="22.6" r="1.2"/>' +
+                        '<path class="whisker" d="M60 24 L68 22.4 M60 25.4 L68 26.6"/>' +
+                    '</g>' +
+                '</svg></div></div>';
+            }
+
+            /* ---------- LOADER ---------- */
+            var loader = document.getElementById('loader');
+            var fill = document.getElementById('trackFill');
+            var count = document.getElementById('count');
+            var trackCat = document.getElementById('trackCat');
+            trackCat.innerHTML = catMarkup();
+
+            var DURATION = reduce ? 900 : 3000;
+            var startTime = performance.now();
+            var hardStop = startTime + 9000;
+            var pageLoaded = document.readyState === 'complete';
+            window.addEventListener('load', function () { pageLoaded = true; });
+
+            var shown = 0;
+
+            function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+            function render(p) {
+                fill.style.transform = 'scaleX(' + p + ')';
+                trackCat.style.left = (p * 100) + '%';
+                count.textContent = String(Math.round(p * 100)).padStart(3, '0');
+            }
+
+            function tick(now) {
+                var t = Math.min(1, (now - startTime) / DURATION);
+                var target = ease(t);
+                if (!pageLoaded && now < hardStop) target = Math.min(target, 0.94);
+                shown += (target - shown) * 0.25;
+                if (target - shown < 0.002 && target >= 1) shown = 1;
+                render(shown);
+                if (shown >= 1) { leave(); } else { requestAnimationFrame(tick); }
+            }
+
+            function leave() {
+                trackCat.classList.remove('is-walking');
+                setTimeout(function () {
+                    loader.classList.add('is-leaving');
+                    startReveal();
+                    setTimeout(function () { catEl.classList.add('on'); }, 500);
+                    setTimeout(function () {
+                        loader.remove();
+                        document.body.classList.remove('is-loading');
+                    }, 1200);
+                }, 350);
+            }
+
+            /* ---------- Entrance reveal + touch "magnify" ---------- */
+            function startReveal() {
+                var els = document.querySelectorAll('.reveal');
+                if (!('IntersectionObserver' in window)) {
+                    els.forEach(function (el) { el.classList.add('in'); });
+                    return;
+                }
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+                    });
+                }, { threshold: 0.12 });
+                els.forEach(function (el) { io.observe(el); });
+            }
+
+            // On touch screens there is no hover, so the block in the middle of the screen magnifies instead
+            if (touchOnly && 'IntersectionObserver' in window) {
+                var act = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) { en.target.classList.toggle('is-active', en.isIntersecting); });
+                }, { rootMargin: '-42% 0px -42% 0px' });
+                document.querySelectorAll('.float').forEach(function (el) { act.observe(el); });
+            }
+
+            /* ---------- CAT that follows the cursor ---------- */
+            var catEl = document.createElement('div');
+            catEl.className = 'cat';
+            catEl.setAttribute('aria-hidden', 'true');
+            catEl.innerHTML = catMarkup() + '<span class="zzz">z<small>z</small></span>';
+            document.body.appendChild(catEl);
+
+            var flip = catEl.querySelector('.cat-flip');
+            var CAT_W = 58, CAT_H = 42;
+            var cx = window.innerWidth - 110, cy = window.innerHeight - 90;
+            var tx = cx, ty = cy;
+            var facing = 1, lastMove = performance.now();
+
+            function setTarget(x, y) {
+                CAT_W = catEl.offsetWidth || 58;
+                CAT_H = CAT_W * 52 / 72;
+                tx = Math.max(0, Math.min(window.innerWidth - CAT_W, x - CAT_W / 2));
+                ty = Math.max(0, Math.min(window.innerHeight - CAT_H, y + 8));
+                lastMove = performance.now();
+            }
+
+            window.addEventListener('pointermove', function (e) { setTarget(e.clientX, e.clientY); }, { passive: true });
+            window.addEventListener('pointerdown', function (e) { setTarget(e.clientX, e.clientY); }, { passive: true });
+            window.addEventListener('touchmove', function (e) {
+                if (e.touches[0]) setTarget(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            var lastFacing = 0;
+            function catFrame(now) {
+                var dx = tx - cx, dy = ty - cy;
+                var dist = Math.hypot(dx, dy);
+                if (dist > 1.5) {
+                    var step = Math.min(dist * 0.1, 13);
+                    cx += dx / dist * step;
+                    cy += dy / dist * step;
+                }
+                var walking = dist > 8;
+                if (Math.abs(dx) > 6) facing = dx > 0 ? 1 : -1;
+                catEl.classList.toggle('is-walking', walking);
+                catEl.classList.toggle('is-sleep', !walking && now - lastMove > 4500);
+                catEl.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+                if (facing !== lastFacing) {
+                    flip.style.transform = facing < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+                    lastFacing = facing;
+                }
+                requestAnimationFrame(catFrame);
+            }
+            requestAnimationFrame(catFrame);
+
+            /* ---------- PROJECTS ---------- */
+            var projects = Array.from(document.querySelectorAll('.project'));
+            var tabs = Array.from(document.querySelectorAll('.tab'));
+            var total = projects.length;
+            var current = 0;
+
+            // Swap the main screenshot for a project
+            function selectShot(project, thumb) {
+                var shot = project.querySelector('.shot');
+                var img = shot.querySelector('img');
+                img.src = thumb.dataset.src;
+                img.alt = thumb.dataset.alt;
+                shot.style.setProperty('--src', 'url("' + thumb.dataset.src + '")');
+                project.querySelectorAll('.thumb').forEach(function (t) {
+                    t.classList.toggle('is-on', t === thumb);
+                });
+            }
+
+            function show(index) {
+                current = (index + total) % total;
+                projects.forEach(function (p, i) { p.hidden = i !== current; });
+                tabs.forEach(function (t, i) {
+                    t.setAttribute('aria-selected', String(i === current));
+                    t.tabIndex = i === current ? 0 : -1;
+                });
+                selectShot(projects[current], projects[current].querySelector('.thumb'));
+                tabs[current].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+
+            // Thumbnails
+            projects.forEach(function (project) {
+                project.querySelectorAll('.thumb').forEach(function (thumb) {
+                    thumb.addEventListener('click', function () { selectShot(project, thumb); });
+                });
+            });
+
+            // Tabs and arrows
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { show(i); });
+            });
+            document.getElementById('prev').addEventListener('click', function () { show(current - 1); });
+            document.getElementById('next').addEventListener('click', function () { show(current + 1); });
+
+            document.addEventListener('keydown', function (e) {
+                if (document.getElementById('lightbox').open) return;
+                if (e.key === 'ArrowLeft') show(current - 1);
+                if (e.key === 'ArrowRight') show(current + 1);
+            });
+
+            // Swipe on touch screens
+            var startX = 0;
+            document.querySelectorAll('.stage').forEach(function (stage) {
+                stage.addEventListener('touchstart', function (e) {
+                    startX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                stage.addEventListener('touchend', function (e) {
+                    var diff = startX - e.changedTouches[0].screenX;
+                    if (Math.abs(diff) > 60) show(current + (diff > 0 ? 1 : -1));
+                }, { passive: true });
+            });
+
+            // Lightbox for full-size, readable screenshots
+            var lightbox = document.getElementById('lightbox');
+            var lightboxImg = lightbox.querySelector('img');
+
+            document.querySelectorAll('.shot').forEach(function (shot) {
+                shot.addEventListener('click', function () {
+                    var img = shot.querySelector('img');
+                    lightboxImg.src = img.src;
+                    lightboxImg.alt = img.alt;
+                    lightbox.showModal();
+                });
+            });
+
+            lightbox.addEventListener('click', function () { lightbox.close(); });
+
+            // Water-ripple on click
+            if (!reduce) {
+                document.addEventListener('pointerdown', function (e) {
+                    var r = document.createElement('div');
+                    r.className = 'ripple';
+                    r.style.left = e.clientX + 'px';
+                    r.style.top = e.clientY + 'px';
+                    document.body.appendChild(r);
+                    setTimeout(function () { r.remove(); }, 900);
+                });
+            }
+
+            show(0);
+            requestAnimationFrame(tick);
+        })();
+    </script>
+</body>
+</html>
