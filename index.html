@@ -1009,6 +1009,30 @@
             .video-card { margin-left: 0; }
         }
 
+        /* ===== PORTRAIT -> ASCII ===== */
+        .ascii {
+            position: absolute;
+            inset: 12px;
+            display: grid;
+            place-content: center;
+            margin: 0;
+            overflow: hidden;
+            border-radius: 50% 50% 47% 53% / 58% 56% 44% 42%;
+            background: rgba(12, 11, 10, 0.86);
+            color: var(--bone);
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+            font-weight: 400;
+            letter-spacing: 0;
+            white-space: pre;
+            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.8s var(--ease);
+            text-shadow: 0 0 6px rgba(214, 192, 161, 0.35);
+        }
+
+        .portrait.is-ascii .ascii { opacity: 1; }
+
         /* ===== LIGHTBOX ===== */
         dialog {
             margin: auto;
@@ -1176,6 +1200,7 @@
 
                     <figure class="portrait glass gloss">
                         <img src="https://i.pinimg.com/736x/19/0b/b4/190bb48bbf220015faac0fa65936c684.jpg" alt="Portrait of Wanni">
+                        <pre class="ascii" id="ascii" aria-hidden="true"></pre>
                     </figure>
                 </div>
 
@@ -1698,6 +1723,74 @@
             });
 
             lightbox.addEventListener('click', function () { lightbox.close(); });
+
+            /* ---------- PORTRAIT <-> ASCII loop ---------- */
+            (function () {
+                var PHOTO_MS = 5 * 60 * 1000;   // how long the photo shows
+                var ASCII_MS = 30 * 1000;       // how long the ASCII version shows
+                var COLS = 64;
+                var RAMP = ' .:-=+*#%@';
+
+                var portrait = document.querySelector('.portrait');
+                var photo = portrait.querySelector('img');
+                var pre = document.getElementById('ascii');
+                var rows = Math.round(COLS * 0.625);
+
+                function fit() {
+                    var w = pre.clientWidth;
+                    if (!w) return;
+                    var cw = w / COLS;
+                    pre.style.fontSize = (cw / 0.62).toFixed(2) + 'px';
+                    pre.style.lineHeight = (pre.clientHeight / rows).toFixed(2) + 'px';
+                }
+                window.addEventListener('resize', fit);
+
+                function build(img) {
+                    var c = document.createElement('canvas');
+                    c.width = COLS; c.height = rows;
+                    var g = c.getContext('2d', { willReadFrequently: true });
+                    // centre-crop the photo to the 4:5 portrait frame
+                    var target = 4 / 5, iw = img.naturalWidth, ih = img.naturalHeight;
+                    var sw = iw, sh = ih;
+                    if (iw / ih > target) { sw = ih * target; } else { sh = iw / target; }
+                    g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, COLS, rows);
+                    var d = g.getImageData(0, 0, COLS, rows).data; // throws if the image blocks CORS
+
+                    var lum = [], lo = 255, hi = 0, i;
+                    for (i = 0; i < d.length; i += 4) {
+                        var l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+                        lum.push(l); if (l < lo) lo = l; if (l > hi) hi = l;
+                    }
+                    var out = '';
+                    for (var y = 0; y < rows; y++) {
+                        for (var x = 0; x < COLS; x++) {
+                            var v = (lum[y * COLS + x] - lo) / ((hi - lo) || 1);
+                            v = Math.pow(v, 0.85);
+                            out += RAMP.charAt(Math.min(RAMP.length - 1, Math.floor(v * RAMP.length)));
+                        }
+                        out += '\n';
+                    }
+                    pre.textContent = out;
+                    fit();
+                }
+
+                function loop() {
+                    setTimeout(function () {
+                        portrait.classList.add('is-ascii');
+                        setTimeout(function () {
+                            portrait.classList.remove('is-ascii');
+                            loop();
+                        }, ASCII_MS);
+                    }, PHOTO_MS);
+                }
+
+                var probe = new Image();
+                probe.crossOrigin = 'anonymous';
+                probe.onload = function () {
+                    try { build(probe); loop(); } catch (e) { /* image host blocks pixel access: keep the plain photo */ }
+                };
+                probe.src = photo.currentSrc || photo.src;
+            })();
 
             // Water-ripple on click
             if (!reduce) {
