@@ -1228,12 +1228,12 @@
             </div>
         </section>
 
-        <!-- ===== SELECTED WORKS ===== -->
+        <!-- ===== RECENT WORK ===== -->
         <section class="works" id="works">
             <div class="container">
 
                 <div class="works-head float reveal f4" style="--mag:1.04">
-                    <h2>Selected works</h2>
+                    <h2>Recent work</h2>
                     <div class="arrows">
                         <button class="arrow glass gloss" id="prev" type="button" aria-label="Previous project">
                             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -1245,15 +1245,59 @@
                 </div>
 
                 <div class="tabs" role="tablist" aria-label="Projects">
-                    <button class="tab" role="tab" id="t-0" aria-controls="p-0" type="button">Search Bob</button>
-                    <button class="tab" role="tab" id="t-1" aria-controls="p-1" type="button">Coquette Unscrambler</button>
-                    <button class="tab" role="tab" id="t-2" aria-controls="p-2" type="button">Raon</button>
-                    <button class="tab" role="tab" id="t-3" aria-controls="p-3" type="button">Lumon</button>
-                    <button class="tab" role="tab" id="t-4" aria-controls="p-4" type="button">Knight</button>
+                    <button class="tab" role="tab" id="t-0" aria-controls="p-0" type="button">Matryoshka</button>
+                    <button class="tab" role="tab" id="t-1" aria-controls="p-1" type="button">Knight</button>
+                    <button class="tab" role="tab" id="t-2" aria-controls="p-2" type="button">Search Bob</button>
+                    <button class="tab" role="tab" id="t-3" aria-controls="p-3" type="button">Coquette Unscrambler</button>
+                    <button class="tab" role="tab" id="t-4" aria-controls="p-4" type="button">Raon</button>
+                    <button class="tab" role="tab" id="t-5" aria-controls="p-5" type="button">Lumon</button>
                 </div>
 
-                <!-- Project 1: Search Bob -->
+                <!-- Project 1: Matryoshka -->
                 <article class="project" id="p-0" role="tabpanel" aria-labelledby="t-0">
+                    <div class="stage is-tall glass float f5" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="mat1.jpg" alt="Matryoshka: the closed doll, A family within a family">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="mat1.jpg" data-alt="Matryoshka: the closed doll, A family within a family"><img src="mat1.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="mat2.jpg" data-alt="Matryoshka: the doll opening on scroll"><img src="mat2.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f2" style="--mag:1.07">
+                        <h3>Matryoshka</h3>
+                        <p>Another try on scrolling animations and the first thing I could think off that it would be fun to do is on Matryoshka dolls.</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/matryoshka/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 2: Knight -->
+                <article class="project" id="p-1" role="tabpanel" aria-labelledby="t-1" hidden>
+                    <div class="stage is-tall glass float f2" style="--mag:1.035">
+                        <button class="shot" type="button" aria-label="Enlarge screenshot">
+                            <img src="knight-opening.jpg" alt="Knight loading screen: Opening the tale">
+                        </button>
+                        <div class="thumbs">
+                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="knight-opening.jpg" data-alt="Knight loading screen: Opening the tale"><img src="knight-opening.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="knight-vigil.jpg" data-alt="Knight homepage: The Knight's Vigil"><img src="knight-vigil.jpg" alt="" loading="lazy"></button>
+                            <button class="thumb" type="button" aria-label="Show screenshot 3" data-src="knight-lake.jpg" data-alt="Knight chapter two: The Silver Lake"><img src="knight-lake.jpg" alt="" loading="lazy"></button>
+                        </div>
+                    </div>
+                    <div class="info glass gloss float f4" style="--mag:1.07">
+                        <h3>Knight</h3>
+                        <p>This is just Knight homepage that I decided to make, to try to have fun with the knight theme and Figma + Claude</p>
+                        <a class="link-btn glass" href="https://wanichester96.github.io/Knight/" target="_blank" rel="noopener">
+                            Visit site
+                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Project 3: Search Bob -->
+                <article class="project" id="p-2" role="tabpanel" aria-labelledby="t-2" hidden>
                     <div class="stage glass float f1" style="--mag:1.035">
                         <button class="shot" type="button" aria-label="Enlarge screenshot">
                             <img src="https://i.pinimg.com/736x/71/44/5d/71445dc1bb7f6f92d5e80dfce7902318.jpg" alt="Search Bob main interface">
@@ -1273,8 +1317,8 @@
                     </div>
                 </article>
 
-                <!-- Project 2: Coquette Unscrambler -->
-                <article class="project" id="p-1" role="tabpanel" aria-labelledby="t-1" hidden>
+                <!-- Project 4: Coquette Unscrambler -->
+                <article class="project" id="p-3" role="tabpanel" aria-labelledby="t-3" hidden>
                     <div class="stage glass float f2" style="--mag:1.035">
                         <button class="shot" type="button" aria-label="Enlarge screenshot">
                             <img src="https://i.pinimg.com/736x/d4/a3/10/d4a310d6bd5763f853008f348828fb61.jpg" alt="Coquette Unscrambler main interface">
@@ -1294,8 +1338,8 @@
                     </div>
                 </article>
 
-                <!-- Project 3: Raon -->
-                <article class="project" id="p-2" role="tabpanel" aria-labelledby="t-2" hidden>
+                <!-- Project 5: Raon -->
+                <article class="project" id="p-4" role="tabpanel" aria-labelledby="t-4" hidden>
                     <div class="stage glass float f4" style="--mag:1.035">
                         <button class="shot" type="button" aria-label="Enlarge screenshot">
                             <img src="https://i.pinimg.com/736x/89/e1/70/89e1705cdab66a5771fb4e1814747249.jpg" alt="Raon title screen">
@@ -1316,8 +1360,8 @@
                     </div>
                 </article>
 
-                <!-- Project 4: Lumon -->
-                <article class="project" id="p-3" role="tabpanel" aria-labelledby="t-3" hidden>
+                <!-- Project 6: Lumon -->
+                <article class="project" id="p-5" role="tabpanel" aria-labelledby="t-5" hidden>
                     <div class="stage glass float f3" style="--mag:1.035">
                         <button class="shot" type="button" aria-label="Enlarge screenshot">
                             <img src="https://i.pinimg.com/736x/cc/7b/89/cc7b895a658377544c42e347b0c58370.jpg" alt="Lumon title screen">
@@ -1332,28 +1376,6 @@
                         <h3>Lumon</h3>
                         <p>This is based on a show called Severance, a favourite show and here can also do the same work as in the show.</p>
                         <a class="link-btn glass" href="https://wanichester96.github.io/lumon/index.html" target="_blank" rel="noopener">
-                            Visit site
-                            <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-                        </a>
-                    </div>
-                </article>
-
-                <!-- Project 5: Knight -->
-                <article class="project" id="p-4" role="tabpanel" aria-labelledby="t-4" hidden>
-                    <div class="stage is-tall glass float f2" style="--mag:1.035">
-                        <button class="shot" type="button" aria-label="Enlarge screenshot">
-                            <img src="knight-opening.jpg" alt="Knight loading screen: Opening the tale">
-                        </button>
-                        <div class="thumbs">
-                            <button class="thumb" type="button" aria-label="Show screenshot 1" data-src="knight-opening.jpg" data-alt="Knight loading screen: Opening the tale"><img src="knight-opening.jpg" alt="" loading="lazy"></button>
-                            <button class="thumb" type="button" aria-label="Show screenshot 2" data-src="knight-vigil.jpg" data-alt="Knight homepage: The Knight's Vigil"><img src="knight-vigil.jpg" alt="" loading="lazy"></button>
-                            <button class="thumb" type="button" aria-label="Show screenshot 3" data-src="knight-lake.jpg" data-alt="Knight chapter two: The Silver Lake"><img src="knight-lake.jpg" alt="" loading="lazy"></button>
-                        </div>
-                    </div>
-                    <div class="info glass gloss float f4" style="--mag:1.07">
-                        <h3>Knight</h3>
-                        <p>This is just Knight homepage that I decided to make, to try to have fun with the knight theme and Figma + Claude</p>
-                        <a class="link-btn glass" href="https://wanichester96.github.io/Knight/" target="_blank" rel="noopener">
                             Visit site
                             <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
                         </a>
